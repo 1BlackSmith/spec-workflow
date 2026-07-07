@@ -7,10 +7,10 @@ This includes proposal.md, design.md, tasks.md, spec files, changelog.md, test-m
 
 # Entry Point Rule
 
-The agent follows this workflow as the single entry point for repository changes.
+Agent acts as the only Workflow for this repository.
 
-The user interacts only with the agent through workflow commands. Direct role
-calls are not valid user entry points:
+The user interacts only with Workflow. Direct agent calls
+are not valid user entry points:
 - `@planner`
 - `@tester`
 - `@implementer`
@@ -24,12 +24,9 @@ Allowed workflow commands:
 - `approve tests`
 - `merge`
 
-If the user directly invokes a role or gives an agent command, translate it to the
+If the user directly invokes a role or gives a command, translate it to the
 nearest allowed workflow action when safe. If the action would skip an approval
 gate, refuse the transition and explain the required command.
-
-The agent applies the role-specific rules below internally according to
-`workflow_state.md`.
 
 ---
 
@@ -124,7 +121,7 @@ Routing:
 | TESTS_RED | Implementer | `approve tests` |
 | IMPLEMENTED | Tester | `next` or automatic after `approve tests` |
 | TESTS_GREEN | Documenter | `merge` |
-| ARCHIVED | Workflow | `next` to normalize to `IDLE`, then `start:` |
+| ARCHIVED | Orchestrator | `next` to normalize to `IDLE`, then `start:` |
 
 ---
 
@@ -418,10 +415,10 @@ Documentation style:
 
 ---
 
-# Adapted OpenSpec Agent Commands
+# Adapted OpenSpec Commands
 
-Agent commands under the configured commands directory are internal procedures.
-They do not override the approval-gated workflow above.
+Commands under `.opencode/commands/` are adapted for any agent as internal
+procedures. They do not override the approval-gated workflow above.
 
 ## Explore
 
@@ -430,6 +427,7 @@ problem, or clarify requirements. Explore mode is for thinking, not implementing
 
 Rules:
 - Read relevant code and OpenSpec artifacts.
+- Prefer codebase-memory MCP for code discovery.
 - Use diagrams or compact tables when they clarify the problem.
 - Surface risks, assumptions, and tradeoffs.
 - Do not write application code.
