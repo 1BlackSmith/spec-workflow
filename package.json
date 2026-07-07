@@ -1,0 +1,28 @@
+{
+  "name": "@pavelsmith/openspec-workflow",
+  "version": "0.1.0",
+  "description": "Spec Workflow — approval-gated workflow for AI-coding",
+  "bin": {
+    "openspec-workflow": "./install.js"
+  },
+  "scripts": {
+    "install": "node install.js"
+  },
+  "license": "MIT",
+  "author": "Pavel Smith <1blacksmith.work@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pavelsmith/openspec-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pavelsmith/openspec-workflow/issues"
+  },
+  "keywords": [
+    "openspec",
+    "spec workflow",
+    "ai workflow",
+    "ai coding",
+    "opencode",
+    "codex"
+  ]
+}
