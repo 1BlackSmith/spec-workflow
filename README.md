@@ -44,7 +44,7 @@ Spec Workflow — это **approval-gated workflow** для AI-кодинга с
 | **RED → GREEN** | Тесты пишутся ДО кода. Это гарантирует, что код проходит проверку по заранее определённым критериям. |
 | **Implementer harness** | Обязательный lint + regression + e2e после каждой реализации. Нельзя пометить задачу как выполненную без прохождения всех проверок. |
 | **Recovery mode** | Если состояние workflow рассинхронизировано с файлами — вход в режим восстановления с явным выбором действий. |
-| **Один orchestrator** | Пользователь взаимодействует только с AI-ассистентом. |
+| **Один workflow** | Пользователь взаимодействует только с AI-ассистентом через команды workflow. |
 | **История накопления** | Source of truth (`openspec/specs/`) растёт с каждым архивированным change. AI видит полную картину при исследовании. |
 | **Явный state machine** | Состояния `IDLE → PLANNED → TESTS_RED → IMPLEMENTED → TESTS_GREEN → ARCHIVED → IDLE`. Никаких неявных переходов. |
 
@@ -241,7 +241,7 @@ your-project/
 │   │   ├── explore.md
 │   │   └── propose.md
 │   └── opencode.json            # Провайдер и модель
-├── workflow.md                  # Главный файл orchestrator
+├── workflow.md                  # Главный файл workflow
 ├── workflow_state.md            # Текущее состояние workflow (создаётся автоматически)
 └── AGENTS.md                    # Описание проекта и конвенции
 ```

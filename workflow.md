@@ -1,36 +1,16 @@
-# Codex Orchestrator Instructions
+# Spec Workflow Instructions
 
 ## Language
 
 All artifacts, documentation, comments, and generated text MUST be in Russian.
 This includes proposal.md, design.md, tasks.md, spec files, changelog.md, test-matrix.md, and all OpenSpec artifacts.
 
-<!-- codebase-memory-mcp:start -->
-# Codebase Knowledge Graph (codebase-memory-mcp)
-
-This project uses codebase-memory-mcp to maintain a knowledge graph of the codebase.
-For code discovery, always prefer MCP graph tools over grep/glob/file search.
-
-Priority order:
-1. `search_graph` - find functions, classes, routes, variables by pattern
-2. `trace_path` - trace who calls a function or what it calls
-3. `get_code_snippet` - read specific function/class source code
-4. `query_graph` - run Cypher queries for complex patterns
-5. `get_architecture` - high-level project summary
-
-Fallback to grep/glob only for string literals, error messages, configs, non-code
-files, or when MCP results are insufficient. If the repository is not indexed,
-run `index_repository` first.
-<!-- codebase-memory-mcp:end -->
-
----
-
 # Entry Point Rule
 
-Codex acts as the only Orchestrator for this repository.
+The agent follows this workflow as the single entry point for repository changes.
 
-The user interacts only with Codex/Orchestrator. Cursor-style direct agent calls
-are not valid user entry points:
+The user interacts only with the agent through workflow commands. Direct role
+calls are not valid user entry points:
 - `@planner`
 - `@tester`
 - `@implementer`
@@ -44,12 +24,12 @@ Allowed workflow commands:
 - `approve tests`
 - `merge`
 
-If the user directly invokes a role or gives a Cursor command, translate it to the
+If the user directly invokes a role or gives an agent command, translate it to the
 nearest allowed workflow action when safe. If the action would skip an approval
 gate, refuse the transition and explain the required command.
 
-Codex does not rely on Cursor agents. Instead, it applies the role-specific rules
-below internally according to `workflow_state.md`.
+The agent applies the role-specific rules below internally according to
+`workflow_state.md`.
 
 ---
 
@@ -73,36 +53,34 @@ If state and files disagree, enter recovery mode instead of continuing.
 # Project Context
 
 <project_context>
-Replace with actual project structure and artifacts. Declare only what exists in
-this project; do not invent predefined layers unless the project uses them.
-
-Example:
-- Project overview: request-processing service; business rules live in `src/domain/`
+- Project overview: Spec Workflow npm package — installation and setup for AI-driven approval-gated workflow
 - Project areas:
-  - DOMAIN: `src/domain/` — business rules and invariants
-  - STORAGE: `src/storage/` — database schemas, repositories, migrations
-  - API: `src/http/` — public HTTP adapter and OpenAPI contract
-  - CLI: `src/cli/` — operator commands
+   - PACKAGE: `package.json`, `install.js` — npm package configuration and installer
+   - AGENTS: `.opencode/agents/` — Planner, Tester, Implementer, Documenter roles
+   - COMMANDS: `.opencode/commands/` — OpenSpec procedures (propose, apply, archive, explore)
+   - SKILLS: `.opencode/skills/` — AI workflow skills (propose, apply, archive, explore)
+   - DOCS: `README.md`, `workflow.md` — user documentation
 - Source-of-truth specs:
-  - Product behavior: `openspec/specs/product/spec.md`
-  - Domain rules: `openspec/specs/domain/spec.md`
-  - API contract: `openspec/specs/api/spec.md`
+   - Workflow behavior: `workflow.md` — state machine, commands, roles, approval gates
+   - Agent rules: `.opencode/agents/*.md` — role-specific instructions and mandates
+   - Command procedures: `.opencode/commands/*.md` — OpenSpec CLI integration
 - Project contracts/artifacts:
-  - OpenAPI: `contracts/openapi.yaml`
-  - DB migrations: `migrations/`
-  - Message schemas: `contracts/messages/`
+   - Package manifest: `package.json` — dependencies, scripts, entry points
+   - Installer: `install.js` — project setup and file copying logic
 - Test locations:
-  - Unit: `tests/unit/`
-  - Integration: `tests/integration/`
-  - E2E: `tests/e2e/`
+   - Unit: N/A (package installation logic only)
+   - Integration: N/A
+   - E2E: N/A
 - Verification commands:
-  - Lint/static analysis: `ruff check .`
-  - Unit tests: `pytest tests/unit`
-  - Regression: `pytest`
-  - E2E: `make e2e`
+   - Lint/static analysis: N/A
+   - Unit tests: N/A
+   - Regression: N/A
+   - E2E: N/A
 - Dependency rules:
-  - CONTRACTS changes must be documented before API or consumer tasks are marked done.
-  - STORAGE migrations require rollback notes in the change artifacts.
+   - AGENTS changes must update all agent files consistently
+   - COMMANDS changes must update all command files and corresponding skills
+   - DOCS changes must keep README.md and workflow.md synchronized
+   - PACKAGE changes require version bump and npm publish coordination
 </project_context>
 
 Project scope rules:
@@ -146,7 +124,7 @@ Routing:
 | TESTS_RED | Implementer | `approve tests` |
 | IMPLEMENTED | Tester | `next` or automatic after `approve tests` |
 | TESTS_GREEN | Documenter | `merge` |
-| ARCHIVED | Orchestrator | `next` to normalize to `IDLE`, then `start:` |
+| ARCHIVED | Workflow | `next` to normalize to `IDLE`, then `start:` |
 
 ---
 
@@ -266,7 +244,7 @@ openspec/changes/<YYYY-MM-DD-slug>/
 ```md
 # Proposal: <title>
 **Date:** <date>
-**Scope:** <project-defined area(s), e.g. DOMAIN, API, STORAGE>
+**Scope:** <project-defined area(s), e.g. PACKAGE, AGENTS, COMMANDS, SKILLS, DOCS>
 **Status:** DRAFT -> APPROVED -> ARCHIVED
 
 ## Problem
@@ -287,9 +265,11 @@ openspec/changes/<YYYY-MM-DD-slug>/
 **Scope:** <project-defined area(s)>
 
 ## Breakdown
-- [ ] T-01 [DOMAIN]: <task>
-- [ ] T-02 [API]: <task>
-- [ ] T-03 [CONTRACTS]: update canonical contract artifact
+- [ ] T-01 [PACKAGE]: <task>
+- [ ] T-02 [AGENTS]: <task>
+- [ ] T-03 [COMMANDS]: update canonical contract artifact
+- [ ] T-04 [SKILLS]: update skill definitions
+- [ ] T-05 [DOCS]: update documentation
 
 ## Agent assignments
 - Tester: failing tests and test-matrix
@@ -348,9 +328,13 @@ GREEN phase:
 Domain invariants to test when relevant:
 <project_context>
 Replace with actual domain rules:
-- BR-01: <business rule 1>
-- BR-02: <business rule 2>
-- INV-01: <domain invariant 1>
+- BR-01: Workflow state machine must enforce approval gates (approve, approve tests, merge)
+- BR-02: Change directory structure must follow YYYY-MM-DD-slug naming convention
+- BR-03: Proposal must include Problem, Solution, Out of scope, Dependencies, Definition of Done
+- BR-04: Tasks must use T-XX numbering and project-defined scope tags
+- BR-05: Test matrix must track RED/GREEN status per test
+- INV-01: No simultaneous changes — IDLE state required before new change start
+- INV-02: All workflow artifacts (proposal, tasks, test-matrix, changelog) must stay in sync
 </project_context>
 
 Project-specific test rules:
@@ -434,10 +418,10 @@ Documentation style:
 
 ---
 
-# Adapted OpenSpec Cursor Commands
+# Adapted OpenSpec Agent Commands
 
-Cursor commands under `.cursor/commands/` are adapted for Codex as internal
-procedures. They do not override the approval-gated workflow above.
+Agent commands under the configured commands directory are internal procedures.
+They do not override the approval-gated workflow above.
 
 ## Explore
 
@@ -446,7 +430,6 @@ problem, or clarify requirements. Explore mode is for thinking, not implementing
 
 Rules:
 - Read relevant code and OpenSpec artifacts.
-- Prefer codebase-memory MCP for code discovery.
 - Use diagrams or compact tables when they clarify the problem.
 - Surface risks, assumptions, and tradeoffs.
 - Do not write application code.

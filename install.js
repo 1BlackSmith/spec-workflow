@@ -5,11 +5,13 @@
 const fs = require('fs');
 const path = require('path');
 
-const SCRIPT_DIR = path.dirname(process.argv[1] || __filename);
+const SCRIPT_DIR = __dirname;
 
 function usage() {
   console.log(`
-Usage: npx rmd-openspec install <target-project-dir>
+Usage:
+  npx @pavelsmith/openspec-workflow install <target-project-dir>
+  openspec-workflow install <target-project-dir>
 
 Install spec workflow into the specified project directory.
 
@@ -74,19 +76,16 @@ function install(target) {
 
   if (fs.existsSync(workflowDest)) {
     console.log(`  SKIP ${workflowDest} (exists)\n`);
-    console.log('All files already present. Done.');
-    return;
-  }
-
-  if (fs.existsSync(workflowSrc)) {
+  } else if (fs.existsSync(workflowSrc)) {
     fs.copyFileSync(workflowSrc, workflowDest);
     console.log(`  INSTALL ${workflowDest}`);
   }
 
   // Initialize openspec structure
   const openspecDirs = [
-    'openspec/specs/server',
-    'openspec/specs/client',
+    'openspec/specs/product',
+    'openspec/specs/domain',
+    'openspec/specs/api',
     'openspec/changes/archive',
   ];
 
@@ -94,17 +93,19 @@ function install(target) {
     fs.mkdirSync(path.join(targetAbs, dir), { recursive: true });
   }
 
-  const serverSpec = path.join(targetAbs, 'openspec/specs/server/spec.md');
-  const clientSpec = path.join(targetAbs, 'openspec/specs/client/spec.md');
+  const defaultSpecs = [
+    { file: 'openspec/specs/product/spec.md', title: 'Product Spec' },
+    { file: 'openspec/specs/domain/spec.md', title: 'Domain Spec' },
+    { file: 'openspec/specs/api/spec.md', title: 'API Spec' },
+  ];
 
-  if (!fs.existsSync(serverSpec)) {
-    fs.writeFileSync(serverSpec, '# Server Spec\n');
-    console.log('  CREATE openspec/specs/server/spec.md');
-  }
-
-  if (!fs.existsSync(clientSpec)) {
-    fs.writeFileSync(clientSpec, '# Client Spec\n');
-    console.log('  CREATE openspec/specs/client/spec.md');
+  for (const { file, title } of defaultSpecs) {
+    const specFile = path.join(targetAbs, file);
+    if (!fs.existsSync(specFile)) {
+      fs.mkdirSync(path.dirname(specFile), { recursive: true });
+      fs.writeFileSync(specFile, `# ${title}\n`);
+      console.log(`  CREATE ${file}`);
+    }
   }
 
   // Add workflow reference to AGENTS.md
